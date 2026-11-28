@@ -8,7 +8,7 @@ Settings grow. A page that starts with three options has thirty a year later, an
 
 It is mandatory for every application with user-facing settings: web frontends, desktop apps (Electron, Tauri) and mobile apps. Admin-only configuration screens follow it too.
 
-Related standards: [UI Consistency](/standards/governance/ui-consistency), [Global Search](/standards/governance/global-search), [Accessibility Standards](/standards/governance/accessibility-standards), [Notifications & Confirmations](/standards/governance/notifications-and-confirmations).
+Related standards: [UI Consistency](/standards/governance/ui-consistency), [UI Text & Help](/standards/governance/ui-text-and-help), [Global Search](/standards/governance/global-search), [Accessibility Standards](/standards/governance/accessibility-standards), [Notifications & Confirmations](/standards/governance/notifications-and-confirmations).
 
 ## The Layout
 
