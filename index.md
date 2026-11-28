@@ -58,7 +58,7 @@ Security, compliance, and architecture decisions:
 - Data governance and privacy
 - Feature flags
 - Documentation and accessibility standards
-- UI consistency, mobile design, rich text editors and global search
+- UI consistency, UI text and help, mobile design, rich text editors and global search
 - Database standards and ADR templates
 
 ### [TypeScript Standards](/standards/typescript)
