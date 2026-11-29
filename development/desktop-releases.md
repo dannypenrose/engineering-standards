@@ -28,7 +28,7 @@ standard fixes one contract for every desktop app. The framework standards say h
 | ---- | ------ |
 | Tagged versions | Each release is a version tag on `main`; every file that carries the version (`package.json`, and for Tauri `tauri.conf.json` and `Cargo.toml`) matches it |
 | Built locally, one entry point | `release:local` in each app builds, signs, notarises, copies and publishes. No release workflow and no GitHub release; CI checks code but never builds installers |
-| Archive copy | Every installer is copied to the releases folder (`$AXIOM_RELEASES_DIR`, else Google Drive `My Drive/vault/app releases/<Product Name>/<version>/`) |
+| Archive copy | Every installer is copied to the releases folder (`$AXIOM_RELEASES_DIR`, else Google Drive `My Drive/3 Resources/Code & App Backups/App releases/<Product Name>/<version>/`) |
 | One self-hosted feed | Installers and update manifests publish to `https://updates.axiomstudio.io/<slug>/`, one folder per app, static files only |
 | Versionless names | Feed files are named `<Product Name>-<os>-<arch>.<ext>` (`mac-arm64`, `mac-x64`, `mac-universal`, `win-x64`), so each release replaces the same URL and download links never change |
 | Manifest last | The publish step checks that the manifest's version matches the app's and that every file it names exists, uploads the installers first and the manifest last |
