@@ -138,12 +138,12 @@ A phone app earns its place on the home screen by doing what a website cannot. C
 | ---------- | ----------- |
 | **Widgets** (home screen, lock screen) | Today's tasks, the book being read, a streak |
 | **Live Activities / ongoing notifications** | A running timer (reading or focus session) on the lock screen and Dynamic Island |
-| **Push and local notifications** | Reminders the person asked for, streak at risk, a shared item; always with in-app controls per type |
+| **Push and local notifications** | Reminders the person asked for, streak at risk, a shared item; always with in-app controls per type (rules in [Mobile Development](/standards/development/mobile-development#push-notifications-and-background-work)) |
 | **Share extension** | Save a link, a book or a quote from another app |
 | **Quick actions** (long press on the app icon) and **App Shortcuts / Siri** | Start a session, quick add, scan a barcode |
 | **Camera** | Barcode scanning, photographing a cover or a page |
 | **Biometrics** | Unlock for sensitive data, never as the only way in |
-| **Offline** | The app opens and works without a connection; see [Mobile Development](/standards/development/mobile-development) |
+| **Offline** | The app opens and works without a connection; see [Mobile Development: Offline-First Data](/standards/development/mobile-development#offline-first-data) |
 
 ## Accessibility on Mobile
 
