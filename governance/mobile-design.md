@@ -36,6 +36,32 @@ Related standards: [UI Consistency](/standards/governance/ui-consistency), [Acce
 
 One codebase still ships both: use the platform's control through a library that renders the native one (native stack headers, native context menus, platform-specific icon sets). Where no native control exists, build one component that follows the platform's look on each (`Platform.select`), never an Android look on an iPhone.
 
+## Flows and Navigation
+
+Screens that each look right can still add up to an app that feels half finished. These rules are about how screens connect, and each one comes from a real defect in a shipped phone app.
+
+| Rule | Why |
+| ---- | --- |
+| **Every screen has a way back.** However a screen was opened, Back returns to where the person came from. | A screen opened from the wrong place has no history under it. |
+| **Open a screen inside the stack that owns it.** Never jump into another tab's inner screen (`navigate('OtherTab', { screen: 'Inner' })`). Put the screen in the opening tab's own stack, or open the other tab at its first screen. | On a tab not yet visited, the inner screen becomes that tab's only screen: no Back, and no way to its list. |
+| **Leaving a tab resets it** (`popToTopOnBlur: true`), and tapping the active tab returns to its first screen. | Coming back to a tab never lands deep inside a half-finished flow. |
+| **Derive, do not snapshot.** A result card, summary or detail screen looks its data up live (by id or barcode) rather than keeping a copy taken when it opened. | Linking, adding or editing elsewhere then updates it, and no stale "not found" message is left on screen. |
+| **Fix a problem where it happens.** When a flow meets something the person can resolve (an unknown barcode, a missing item), ask there and carry on. After resolving, return to the step they were on, ready for the next action. | Collecting problems for the end makes the person redo the work, and a return to the wrong screen makes them restart. |
+| **Every creation has a manual route.** Anything the app creates by scanning, importing or matching can also be created by hand from an entry point that is visible all the time, not only after a failed scan. | Some items have no barcode, no match or no signal. |
+| **Hardware input has a fallback.** Scanning, camera and voice offer another way in when nothing has worked for a few seconds (about 8 seconds for a scanner): "Having trouble scanning? Find it, or add it by hand." | A worn barcode must not leave the person staring at a viewfinder. |
+| **Work in progress survives a mode or tab switch.** A drawer being logged or a half-filled form is kept, or the person is asked first. | Switching must never silently throw work away. |
+| **Say when data is missing.** If something has not loaded or downloaded, say so and offer Try again; never show an empty state that looks like "you have nothing". | "Your rack is empty" when the catalogue has not downloaded is a lie. |
+
+### Walk the flows before calling an app done
+
+On a real phone, in light and dark, with the app freshly installed:
+
+1. Open every screen from every route that leads to it, and press Back from each. Nothing may be a dead end.
+2. Leave each tab and come back: it lands on its first screen.
+3. Follow the unhappy paths: not found, no signal, an item that will not scan, a catalogue that has not downloaded.
+4. Start something, switch mode or tab, and return: the work is still there.
+5. Create one of everything by hand, not only by scanning or importing.
+
 ## Layout and Spacing
 
 - **8-point grid**: spacing is 4, 8, 12, 16, 24, 32 or 48. Screen side margins are 16 (20 on larger phones is acceptable). No other values.
@@ -172,6 +198,16 @@ On top of [Accessibility Standards](/standards/governance/accessibility-standard
 
 A component library (react-native-paper and similar) may supply buttons, text fields and theming, but its defaults are not the design: replace a library dialog with a sheet, a library menu with a native menu, and a library app bar with the native header wherever this standard calls for it. Adding any of these libraries is a native change: it needs a new native build, not an over-the-air update.
 
+## Starting a New App
+
+`pnpm create:mobile <name>` copies `apps/starter-mobile`. The starter already carries what this standard asks for on day one, so build on it rather than around it:
+
+- Native stacks with large titles on every tab, tabs that reset when you leave them, and the Home-stack pattern for screens opened from Home.
+- `EmptyState` and `SkeletonRows` components, a haptics helper, and gesture handling at the root.
+- The native libraries (`expo-haptics`, `expo-symbols`, `expo-blur`, `expo-image-picker`, `react-native-reanimated`, `react-native-gesture-handler`) in the **first** build.
+
+That last point matters most. A library added later is a native change, so it needs a new store build; JavaScript fixes can go out over the air, native ones cannot. Decide what the app will need before the first binary, and keep the checklist below in the app's own `CLAUDE.md` (the starter's already does).
+
 ## Review Checklist
 
 Run this for every new or changed screen, on a real phone, in light and dark:
@@ -189,6 +225,10 @@ Run this for every new or changed screen, on a real phone, in light and dark:
 - [ ] Images cached with placeholders; long lists recycle.
 - [ ] Screen reader labels, grouping and actions; tested with VoiceOver or TalkBack.
 - [ ] Phone-only capabilities considered for the feature (widget, notification, shortcut, share).
+- [ ] Every screen has a Back path from every route that opens it; leaving and returning to each tab lands on its first screen.
+- [ ] Result cards and summaries read live data; a problem is resolved where it happens and the person returns to the step they were on.
+- [ ] Anything created by scanning or importing can also be created by hand; hardware input has a fallback after a few seconds.
+- [ ] The flow walkthrough (Flows and Navigation) has been done on a real phone.
 
 ## Anti-patterns
 
@@ -204,3 +244,7 @@ Run this for every new or changed screen, on a real phone, in light and dark:
 | A column of cards for settings or a form | Grouped lists |
 | A row of three icon buttons on every list item | Swipe actions and a long-press menu |
 | Typing numbers into a text field for small values | Stepper, slider or picker |
+| Navigating into another tab's inner screen | Put the screen in the opening tab's own stack, or open the other tab at its first screen |
+| A result card that keeps a copy of what it was shown | Look the data up live so it updates when something else changes it |
+| Collecting unresolved items to sort out at the end | Resolve each one where it happens, then return to the step |
+| A viewfinder with no other way in | After a few seconds, offer Find it and Add by hand |
