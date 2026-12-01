@@ -200,13 +200,15 @@ A component library (react-native-paper and similar) may supply buttons, text fi
 
 ## Starting a New App
 
-`pnpm create:mobile <name>` copies `apps/starter-mobile`. The starter already carries what this standard asks for on day one, so build on it rather than around it:
+`pnpm create:mobile <name>` copies `apps/starter-mobile`. The starter already carries the patterns this standard asks for on day one, so build on them rather than around them:
 
-- Native stacks with large titles on every tab, tabs that reset when you leave them, and the Home-stack pattern for screens opened from Home.
-- `EmptyState` and `SkeletonRows` components, a haptics helper, and gesture handling at the root.
-- The native libraries (`expo-haptics`, `expo-symbols`, `expo-blur`, `expo-image-picker`, `react-native-reanimated`, `react-native-gesture-handler`) in the **first** build.
+- Each tab is a native stack with a large title, and a tab returns to its first screen when you leave it. A screen belongs in the stack of the tab that opens it.
+- `EmptyState` and `SkeletonRows` components, and a haptics helper that does nothing until its library is installed.
+- Its own `CLAUDE.md` (the rules, the checklist below and the install command) and `.claude/reference.md` (the flow walkthrough and the patterns).
 
-That last point matters most. A library added later is a native change, so it needs a new store build; JavaScript fixes can go out over the air, native ones cannot. Decide what the app will need before the first binary, and keep the checklist below in the app's own `CLAUDE.md` (the starter's already does).
+The native libraries are **not** installed in the starter, because installing them changes the lockfile. Add them in the new app before its first build: `expo-haptics`, `expo-symbols`, `expo-blur`, `expo-image-picker`, `react-native-gesture-handler`, `react-native-reanimated` and `react-native-worklets` (the starter's `CLAUDE.md` has the `npx expo install` command and the two config steps that go with them).
+
+That step matters most. A library added later is a native change, so it needs a new store build; JavaScript fixes can go out over the air, native ones cannot. Decide what the app will need before the first binary.
 
 ## Review Checklist
 
