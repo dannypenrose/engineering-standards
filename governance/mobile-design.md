@@ -218,7 +218,7 @@ A component library (react-native-paper and similar) may supply buttons, text fi
 `pnpm create:mobile <name>` copies `apps/starter-mobile`. The starter already carries the patterns this standard asks for on day one, so build on them rather than around them:
 
 - Each tab is a native stack with a large title, and a tab returns to its first screen when you leave it. A screen belongs in the stack of the tab that opens it.
-- `EmptyState` and `SkeletonRows` components, and a haptics helper that does nothing until its library is installed.
+- `EmptyState`, `ErrorState`, `StatusRow` and `Skeleton` components, and a haptics helper that does nothing until its library is installed.
 - The building blocks for the rules above: native header options and sheets (`useStackOptions`, `largeTitle`, `useSheetOptions`), header search (`useHeaderSearch`), header buttons with a sort action sheet (`listHeaderOptions`), action sheets and destructive confirmations (`showActionSheet`, `confirmDestructive`), a form sheet that hands a result back (`SheetModal`), a `Stepper`, and a test that fails on any colour literal in a screen.
 - A "new version ready" card for preview testers (see [Mobile Development](/standards/development/mobile-development#telling-preview-testers-about-a-new-build)).
 - Its own `CLAUDE.md` (the rules, the checklist below and the install command) and `.claude/reference.md` (the flow walkthrough and the patterns).
