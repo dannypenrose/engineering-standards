@@ -814,6 +814,14 @@ An OTA must not change behaviour Apple reviewed into something it would not appr
 
 Publish to `preview` first, check it on a tester's phone, then publish the same commit to `production`. A local Release build from `expo run:ios` has no channel and ignores OTA updates.
 
+### Telling Preview Testers About a New Build
+
+An OTA only reaches phones on the same `runtimeVersion`, and an ad hoc build cannot replace itself, so testers on an older native build never hear about a new one. Every Forge phone app shows an "(app name) 0.3.0 is ready to install" card on its first screen when a newer preview build exists:
+
+- After each `preview` build, run `node scripts/publish-preview-version.mjs <build page URL>` in the app. It writes `{ version, installUrl }` to `https://updates.axiomstudio.io/<slug>/preview.json` (1Password must be unlocked for the upload; `--dry-run` prints the file instead).
+- The app checks that file on open and when it returns to the foreground, at most every 6 hours, only on the `preview` channel. App Store and development builds never ask, and a failed check shows nothing.
+- Install opens the build page; Later hides the card until the next launch. The card reaches only builds that already have it, so the first build with it is installed by hand.
+
 ### The OTA Environment Trap
 
 `eas update` bundles **on your machine** and evaluates `app.config.ts` with your local environment (Expo loads `.env` and `.env.local`). The `env` blocks in `eas.json` apply to `eas build` only. A production OTA published from a dev checkout can ship the dev API address to every phone.
@@ -849,6 +857,7 @@ Each of these has cost a failed build. Run `/forge:mobile-check <app> --eas <pro
 | Archive upload warning (768 MB and up) | EAS uploads everything `.gitignore` does not exclude, submodules and `.git` included | Accept it, or add `.easignore`, which **replaces** `.gitignore` and must re-list `node_modules/`, `dist/`, `.next/` |
 | Build quota exhausted | Free plan: 15 iOS and 15 Android builds a month | Check with `eas account:usage`; errored builds do not count. Batch native changes into one build |
 | First build of a profile stops at an Apple prompt | Credentials need an interactive Apple sign-in | Run the first build of each profile, and any iOS `preview` rebuild after registering phones, in your own terminal |
+| Ad hoc build fails to sign: the provisioning profile lacks the push notification capability (`aps-environment`) | `expo-notifications` adds the push entitlement even when the app only schedules local notifications | Until the app uses remote push, add a config plugin that deletes `aps-environment` from the entitlements, listed **before** `'expo-notifications'` in `plugins` (mods run last plugin first) |
 | Testers cannot install the ad hoc build | Their iPhone was registered after the build | `eas device:create` (or `/forge:mobile-testers add`), then rebuild `preview`; the provisioning profile only includes phones registered before the build |
 
 ---

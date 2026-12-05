@@ -181,6 +181,21 @@ On top of [Accessibility Standards](/standards/governance/accessibility-standard
 - State is announced: selected, expanded, disabled, progress.
 - Test each new screen with VoiceOver and TalkBack, at the largest text size, in dark mode and with Reduce Motion on.
 
+## React Native on iOS: Rules That Keep Native Headers and Sheets Working
+
+These come from defects found on an iOS 26 simulator in a shipped app (Readrix, React Navigation 7 with `react-native-screens` 4.16). Each one renders nothing wrong in tests and only shows on a device.
+
+| Rule | What goes wrong otherwise |
+| ---- | ------------------------- |
+| **A large-title screen never has a bare scroll view as its root.** Wrap the `ScrollView`, `FlatList` or `SectionList` in a `View` with `flex: 1` and the background colour; the scroll view keeps `contentInsetAdjustmentBehavior="automatic"`. | iOS draws the large title invisible: the bar is there, the title is not. |
+| **A form sheet holding a scroll view has exactly two direct children**: a header `View` with `collapsable={false}` (title, Clear, Done), then the `ScrollView` or `FlatList`, returned as a fragment. | The sheet's header overlaps its content, or the sheet stops resizing with its detents. |
+| **Header buttons are a custom `headerRight` row** of icon buttons (each with an accessible label), until the installed `react-native-screens` supports native header items. | `unstable_headerRightItems` and similar options draw nothing on 4.16. |
+| **Sort and item actions use the native action sheet on iOS** (`ActionSheetIOS`), not a component library's menu. | A library menu anchored to a header button opens over the status bar, misplaced. |
+| **A number typed into a stepper's field is committed on every change**, keeping digits only and clamping to the range. | The first tap on Save sends the old value, because the field only committed on blur. |
+| **Long text on a detail screen is clamped** (`numberOfLines`) with Show more and Show less, after the summary and the primary actions. | A long description pushes the actions off the first screen. |
+
+Check every new screen against these on a simulator or phone, in light and dark, before calling it done.
+
 ## Recommended Stack (Expo)
 
 | Need | Library |
@@ -203,7 +218,9 @@ A component library (react-native-paper and similar) may supply buttons, text fi
 `pnpm create:mobile <name>` copies `apps/starter-mobile`. The starter already carries the patterns this standard asks for on day one, so build on them rather than around them:
 
 - Each tab is a native stack with a large title, and a tab returns to its first screen when you leave it. A screen belongs in the stack of the tab that opens it.
-- `EmptyState` and `SkeletonRows` components, and a haptics helper that does nothing until its library is installed.
+- `EmptyState`, `ErrorState`, `StatusRow` and `Skeleton` components, and a haptics helper that does nothing until its library is installed.
+- The building blocks for the rules above: native header options and sheets (`useStackOptions`, `largeTitle`, `useSheetOptions`), header search (`useHeaderSearch`), header buttons with a sort action sheet (`listHeaderOptions`), action sheets and destructive confirmations (`showActionSheet`, `confirmDestructive`), a form sheet that hands a result back (`SheetModal`), a `Stepper`, and a test that fails on any colour literal in a screen.
+- A "new version ready" card for preview testers (see [Mobile Development](/standards/development/mobile-development#telling-preview-testers-about-a-new-build)).
 - Its own `CLAUDE.md` (the rules, the checklist below and the install command) and `.claude/reference.md` (the flow walkthrough and the patterns).
 
 The native libraries are **not** installed in the starter, because installing them changes the lockfile. Add them in the new app before its first build: `expo-haptics`, `expo-symbols`, `expo-blur`, `expo-image-picker`, `react-native-gesture-handler`, `react-native-reanimated` and `react-native-worklets` (the starter's `CLAUDE.md` has the `npx expo install` command and the two config steps that go with them).
@@ -231,6 +248,7 @@ Run this for every new or changed screen, on a real phone, in light and dark:
 - [ ] Result cards and summaries read live data; a problem is resolved where it happens and the person returns to the step they were on.
 - [ ] Anything created by scanning or importing can also be created by hand; hardware input has a fallback after a few seconds.
 - [ ] The flow walkthrough (Flows and Navigation) has been done on a real phone.
+- [ ] The iOS layout rules hold: large titles visible on every tab, form sheet headers clear of their content, header buttons and sort menus placed correctly.
 
 ## Anti-patterns
 
@@ -246,6 +264,8 @@ Run this for every new or changed screen, on a real phone, in light and dark:
 | A column of cards for settings or a form | Grouped lists |
 | A row of three icon buttons on every list item | Swipe actions and a long-press menu |
 | Typing numbers into a text field for small values | Stepper, slider or picker |
+| A bare `ScrollView` as the root of a large-title screen | A `View` around the scroll view |
+| A component library menu for sort or item actions on iOS | The native action sheet |
 | Navigating into another tab's inner screen | Put the screen in the opening tab's own stack, or open the other tab at its first screen |
 | A result card that keeps a copy of what it was shown | Look the data up live so it updates when something else changes it |
 | Collecting unresolved items to sort out at the end | Resolve each one where it happens, then return to the step |
