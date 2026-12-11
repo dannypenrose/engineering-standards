@@ -22,7 +22,7 @@ Related standards: [Settings Pages](/standards/governance/settings-pages), [UI C
 8. **Required information is never tooltip-only.** Tooltips are invisible on touch screens and easy to miss with a keyboard. Anything a person needs to complete the field goes in always-visible helper text. Info icons are focusable, have an accessible name, and open on tap (MUI: `enterTouchDelay={0}`).
 9. **Use the same word for the same thing everywhere.** If it is a "project" on one screen, it is never a "workspace" or "job" on another.
 10. **Keep it true.** Change the text in the same pull request as the behaviour it describes.
-11. **House style.** UK English, sentence case, never an em dash. No "simply", "just" or "easily": if it were easy, it would not need help text.
+11. **House style.** UK English, sentence case, never an em dash. No "simply", "just" or "easily": if it were easy, it would not need help text. Dates and times in examples and copy are UK: "14/12/2026" or "Mon 14 Dec", 24-hour "15:30", never a US date or AM/PM.
 
 ## Where Each Kind of Text Goes
 
@@ -91,3 +91,4 @@ Read the code each setting drives before writing a word. Then, for every field: 
 - [ ] Sentences under about 20 words; helper text at most three sentences; tooltips at most about 50 words
 - [ ] Same word for the same thing on every screen
 - [ ] UK English, sentence case, no em dash, no "simply", "just" or "easily"
+- [ ] Dates and times shown the UK way (14/12/2026, 15:30), including in examples and placeholders

@@ -219,12 +219,50 @@ function CartSummary({ count }: { count: number }) {
 
 ## 3. Date/Time Handling
 
+### House Rule: UK Dates and Times, Everywhere
+
+Every app shows and takes dates and times the UK way, whatever language the browser, phone or server is set to.
+This is not a per-user locale choice: no app ever shows a US date.
+
+| What | UK form | Never |
+|---|---|---|
+| Numeric date | `14/12/2026` (`dd/MM/yyyy`) | `12/14/2026`, `12-14-2026` |
+| Written date | `Mon 14 Dec`, `14 December 2026` | `Dec 14`, `December 14, 2026` |
+| Time | `15:30` (24-hour) | `3:30 PM`, `3:30pm` |
+| Date and time | `14/12/2026 15:30`, `Mon 14 Dec, 15:30` | `12/14/2026 3:30 PM` |
+| Week | Starts on Monday | Starts on Sunday |
+| Stored and sent | ISO 8601 (`2026-12-14`, `2026-12-14T15:30:00Z`) | Any display format |
+
+Rules:
+
+- **No native date or time inputs.** `<input type="date">`, `type="time"`, `type="datetime-local"` (and MUI
+  `<TextField type="date">`) render in the browser's language, so a US-English browser shows `12/14/2026` and
+  `3:30 PM` whatever the app does. Use a picker set to the UK locale. In The Forge that is `DateField`, `TimeField`
+  and `DateTimeField` from `@forge/ui` (values stay ISO strings); `ForgeProviders` sets the UK locale for every MUI
+  picker. Plain HTML with no component library (browser extensions, desktop popups): a text input that reads and
+  shows `dd/mm/yyyy` and `hh:mm`, with Today and Tomorrow shortcuts.
+- **Never format a date with the default locale.** `toLocaleDateString()`, `toLocaleTimeString()`,
+  `toLocaleString()` on a date, and `Intl.DateTimeFormat()` with no locale follow the device or server. Pass
+  `'en-GB'` (with `hourCycle: 'h23'` for times), or better, use the app's shared formatter (The Forge:
+  `formatDisplayDate` and `formatDisplayDateTime` in `@forge/utils`). `Intl.DateTimeFormat().resolvedOptions().timeZone`
+  is fine: it reads the time zone, not a format.
+- **Never `'en-US'`** in date, time or number formatting. Numbers use `'en-GB'` (`1,234.50`).
+- **Pickers and calendars** use `en-GB` and a Monday week start: MUI `LocalizationProvider` with
+  `adapterLocale={enGB}` (date-fns), React Native pickers with `locale="en-GB"` and `is24Hour`, .NET
+  `CultureInfo("en-GB")`, Python `babel` with `locale="en_GB"`.
+- **Text people read outside the app** (emails, exports, CSV, notifications, AI prompts and summaries) follows the
+  same rule.
+- **Tests** assert the UK form for every new or changed date display.
+
+The rest of this section covers storage and time zones, which apply as written; where an example shows another
+locale, it illustrates a library, not a choice to make.
+
 ### Core Principles
 
 - Store all timestamps in UTC (ISO 8601 format) in the database
 - Convert to the user's timezone only at the presentation layer
-- Use the `Intl.DateTimeFormat` API (or equivalent) for locale-aware display
-- Never hardcode date formats like "MM/DD/YYYY"
+- Use the `Intl.DateTimeFormat` API (or equivalent) with `'en-GB'` for display (see the house rule above)
+- Never hardcode a US format such as "MM/DD/YYYY"; the display format is `dd/MM/yyyy`
 
 ### Storage Format
 
@@ -246,7 +284,7 @@ function formatDate(date: Date, locale: string): string {
   }).format(date);
 }
 
-formatDate(new Date(), 'en-US'); // "March 15, 2026"
+formatDate(new Date(), 'en-GB'); // "15 March 2026" (house rule: always en-GB)
 formatDate(new Date(), 'de-DE'); // "15. März 2026"
 formatDate(new Date(), 'ja-JP'); // "2026年3月15日"
 formatDate(new Date(), 'ar-SA'); // "١٥ مارس ٢٠٢٦"
@@ -338,7 +376,7 @@ format_timedelta(timedelta(hours=-3), locale='fr_FR')
 
 ```typescript
 // Basic number formatting
-new Intl.NumberFormat('en-US').format(1234567.89);  // "1,234,567.89"
+new Intl.NumberFormat('en-GB').format(1234567.89);  // "1,234,567.89"
 new Intl.NumberFormat('de-DE').format(1234567.89);  // "1.234.567,89"
 new Intl.NumberFormat('hi-IN').format(1234567.89);  // "12,34,567.89" (lakhs)
 
@@ -356,7 +394,7 @@ function formatCurrency(
   }).format(amount);
 }
 
-formatCurrency(1234.5, 'USD', 'en-US');  // "$1,234.50"
+formatCurrency(1234.5, 'GBP', 'en-GB');  // "£1,234.50"
 formatCurrency(1234.5, 'EUR', 'de-DE');  // "1.234,50 €"
 formatCurrency(1234.5, 'JPY', 'ja-JP');  // "￥1,235" (no decimals for JPY)
 

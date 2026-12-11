@@ -63,7 +63,7 @@ These must behave identically everywhere they appear. Each has one implementatio
 | Comments, replies, descriptions, emoji and reactions | [Rich Text Editors](/standards/governance/rich-text-editors) |
 | Empty states | Say what will appear and how to make it appear; never a blank area |
 | Loading | Skeletons shaped like the content, not spinners in the middle of the page |
-| Dates and times | One formatter per kind (date, date-time, range), in the product's locale and time zone |
+| Dates and times | One formatter per kind (date, date-time, range), in the user's time zone and always UK: `14/12/2026`, `Mon 14 Dec`, 24-hour `15:30`, weeks from Monday. No native date or time inputs (they follow the browser's language and show US dates); use the UK picker fields. See [Internationalization](/standards/development/internationalization), "House Rule: UK Dates and Times" |
 
 ### Sharing
 
@@ -93,5 +93,6 @@ On every UI change:
 - [ ] Does a shared-component change leave every other consumer working (type-check each app)?
 - [ ] Are toasts, confirms, empty states and loading states the shared ones?
 - [ ] UK English in copy; no em dashes.
+- [ ] Every date and time reads the UK way (`14/12/2026`, 24-hour); no `type="date"`, `type="time"` or `type="datetime-local"` inputs and no date formatted with the default locale.
 
 When reviewing, grep for the anti-patterns: a share or pin component imported outside the action row component's call sites, more than one implementation of the same menu, inline `window.confirm`, page-local date formatters that duplicate a shared one.
