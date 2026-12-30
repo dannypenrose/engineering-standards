@@ -2,7 +2,7 @@
 
 > **Status:** Active
 > **Applies to:** All public GitHub repositories
-> **Last Updated:** March 2026
+> **Last Updated:** December 2026
 
 ## Purpose
 
@@ -81,6 +81,7 @@ Every `README.md` MUST include:
 | **Usage** | Basic usage examples with code snippets |
 | **Requirements** | Runtime dependencies, language versions, OS support |
 | **License** | License name with link to `LICENSE` file |
+| **Why you would use it** | The problem in plain words, then 3 to 5 concrete use cases ("you let an agent run overnight and want to..."), then one line on what the project does not do |
 
 ### 3.2 Recommended Sections
 
@@ -93,6 +94,23 @@ A `README.md` SHOULD also include:
 | **Contributing** | How to contribute (or link to `CONTRIBUTING.md`) |
 | **Architecture** | High-level overview for complex projects |
 | **Acknowledgements** | Credits for inspiration, dependencies, or contributors |
+| **How it compares** | 2 to 4 nearby tools and when to pick them instead; honest, no knocking |
+| **Demo** | A GIF or short transcript of real output, near the top. Never a broken image link |
+| **Limits or threat model** | What the project does not protect against |
+
+### 3.4 Order
+
+Readers decide in the first screen. Put sections in this order: title and pitch, demo, why you would use it, install,
+quick start (under a minute, copy and paste), how it works and reference, limits, how it compares, related projects,
+then contributing, security and licence (one line each, linking the files).
+
+### 3.5 Install Instructions Must Be True
+
+- The package name in every install command MUST be one the project owns on its registry (PyPI, npm). Check the name
+  before the first public README: `https://pypi.org/pypi/<name>/json` or `npm view <name>` must show it is free or
+  yours. If the name is taken, choose a distribution name first.
+- Until the package is published, install instructions MUST install from the repository (for example
+  `pip install "git+https://github.com/<owner>/<repo>"`), never from a registry name.
 
 ### 3.3 Disclaimer Requirements
 
@@ -111,7 +129,7 @@ Projects that handle sensitive data or could be used in legal, medical, financia
 
 Public repositories SHOULD include a `SECURITY.md` file that describes:
 
-- How to report security vulnerabilities (email, not public issue)
+- How to report security vulnerabilities (GitHub private vulnerability reporting, or email; never a public issue)
 - Expected response timeline
 - Supported versions receiving security updates
 - Scope of the security policy
@@ -127,7 +145,8 @@ If you discover a security vulnerability, please report it responsibly.
 
 **Do NOT open a public GitHub issue for security vulnerabilities.**
 
-Instead, email: [security contact email]
+Instead, use GitHub's private vulnerability reporting: the **Report a vulnerability** button on the
+repository's Security tab.
 
 ### What to include
 
@@ -157,6 +176,21 @@ upstream maintainer.
 
 ---
 
+## 4A. Proven Working
+
+A repository MUST NOT be made public until:
+
+- The full test suite passes locally **with every optional extra installed**, and also without the optional extras,
+  so that no group of tests is permanently skipped.
+- CI is green on the commit being published.
+- Every command and code block in the README has been run exactly as written in a clean virtual environment (or a
+  fresh clone and install), and fixed until it works.
+- Tests drive the project the way a user would: a CLI is run as a subprocess, a proxy or server is tested end to end
+  against a real counterpart, not only through mocks.
+- Any demo (GIF, transcript) was recorded from the real tool.
+
+---
+
 ## 5. Sensitive Data Protection
 
 ### 5.1 Pre-Publication Audit
@@ -168,6 +202,8 @@ Before making any repository public, the following audit MUST be completed:
 - [ ] No private file paths or internal hostnames
 - [ ] No PII (names, emails, addresses) in test data or examples
 - [ ] No proprietary business logic that should remain private
+- [ ] No names that must stay off public repos (employers, clients, private brands): search files and `git log -p`
+- [ ] Commit author and committer identities are the intended public identity, and commit dates are real
 - [ ] `.gitignore` covers all sensitive file patterns
 - [ ] Git history does not contain previously committed secrets
 
@@ -265,13 +301,38 @@ Public repositories SHOULD include CI workflows for:
 | **Build** | Verify the project builds successfully |
 | **Security** | Dependency vulnerability scanning |
 
+### 8.1A Workflow Hardening
+
+- Workflows MUST set `permissions: contents: read` at the top level and grant more only to the job that needs it.
+- Third-party actions MUST be pinned to a full commit SHA, with the version in a comment
+  (`uses: actions/checkout@<sha> # v4.2.2`). Dependabot keeps the pins current.
+- Run on `pull_request` and on push to the default branch, Linux runners only, with a matrix of the lowest supported
+  and the newest language version.
+- Lint and format checks run in CI, not only locally.
+
 ### 8.2 Branch Protection
 
-The default branch SHOULD have branch protection rules:
+The default branch SHOULD have a repository ruleset that:
 
-- Require PR reviews before merging
-- Require status checks to pass
-- Prevent force pushes
+- Blocks force pushes and branch deletion
+- Requires status checks to pass for pull requests
+- Requires PR reviews only when the project has more than one maintainer. A solo maintainer keeps admin bypass, so
+  small direct pushes stay possible
+
+### 8.2A Repository Settings
+
+| Setting | Value |
+|---|---|
+| Description, topics (5 to 8), homepage | Set |
+| Social preview image | Set (1280 × 640; upload in the web UI, there is no API) |
+| Wiki and Projects | Off unless used. Discussions off until there are users |
+| Merge buttons | Squash only, delete branch on merge, squash message from the PR title and body |
+| Secret scanning and push protection | On |
+| Dependabot alerts and security updates | On |
+| Private vulnerability reporting | On |
+| Code scanning | CodeQL default setup, on |
+
+All of these except the social preview can be applied with `gh repo edit` and `gh api`.
 
 ### 8.3 Dependency Updates
 
@@ -337,6 +398,9 @@ Before making a repository public, verify all of the following:
 - [ ] `SECURITY.md` present if project accepts external contributions
 - [ ] License identifier matches in `LICENSE` file and package manifest
 - [ ] All dependencies have compatible licenses
+- [ ] Proven working (section 4A): tests with and without extras, README run in a clean environment, CI green
+- [ ] README has "Why you would use it" and true install instructions (sections 3.1 and 3.5)
+- [ ] CI hardened (section 8.1A) and repository settings applied (section 8.2A); tag and release `v0.1.0`
 
 ---
 
