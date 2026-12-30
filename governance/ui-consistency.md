@@ -19,6 +19,21 @@ Related standards: [Code Sharing](/standards/development/code-sharing), [Notific
 
 Before writing a UI pattern, ask the shared-first question: *could another page, or another app, show this?* If yes, it goes in the shared place first and the page uses it. Never copy a component between apps to change one detail; add a prop.
 
+## App Shell
+
+Every screen in an app sits inside one shell, built once and shared, so people always know where to look for the same things.
+
+| Part | Rule |
+| ---- | ---- |
+| **Layout** | A sidebar for the main navigation and a top bar for global tools. The top bar holds search (⌘K / Ctrl K), notifications and the Settings cog (⌘, / Ctrl ,). The foot of the sidebar holds the theme switch and the collapse toggle. On desktop-sized screens the sidebar is always there, collapsible to icons; a hamburger menu is for small screens only. |
+| **Theme** | Three choices: System, Light and Dark, with System the default. The chosen theme is applied before the first paint, so the page never flashes the wrong colours. System follows the operating system live, without a reload. Both themes meet the contrast rules in [Accessibility Standards](/standards/governance/accessibility-standards). |
+| **Colours and spacing** | Colours, radius, fonts, shadows and spacing come only from the design tokens (one shared design package, consumed through its theme or CSS variables). No hex, rgb, hsl or oklch literal in app code, status colours included. An app's own character comes from its accent token, never a one-off colour. |
+| **Page titles** | Every page has a unique, descriptive document title: `{Page} - {App}`, or `{App}` on the home page. A detail page uses the record's name (`Invoice INV-0001 - {App}`). Titles change on client-side navigation too. |
+| **About** | The last Settings section shows the app's name and version, and on desktop a "Check for updates" action that reports errors. Support and bug reports can then name the exact build. |
+| **App icon** | Every app has its own icon and favicon. An app that has none yet uses a monogram (its initial on its accent colour), never a placeholder or a framework's default icon. |
+
+**Change the design in one place.** Never restyle one app on its own. A change to colours, spacing or a shell component goes into the shared design package or UI package, is released, and then reaches each app as a version bump, one app at a time.
+
 ## Navigation
 
 The main navigation (the sidebar, or the top bar in a small app) lists the places where people do their work. It is the map of the app, so it follows the same rules in every app:
@@ -103,6 +118,8 @@ On every UI change:
 - [ ] If it appears on more than one page, is it one component?
 - [ ] Do detail pages follow the page anatomy, with actions in the action row only?
 - [ ] Is the main navigation grouped and ordered by work, with setup pages in Settings rather than the menu?
+- [ ] Is the screen inside the shared shell, with only token colours, both themes working and no flash on load?
+- [ ] Does every page have a unique `{Page} - {App}` title, and does Settings end with the version?
 - [ ] Does a shared-component change leave every other consumer working (type-check each app)?
 - [ ] Are toasts, confirms, empty states and loading states the shared ones?
 - [ ] UK English in copy; no em dashes.
