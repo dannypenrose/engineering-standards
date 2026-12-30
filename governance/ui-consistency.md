@@ -19,6 +19,18 @@ Related standards: [Code Sharing](/standards/development/code-sharing), [Notific
 
 Before writing a UI pattern, ask the shared-first question: *could another page, or another app, show this?* If yes, it goes in the shared place first and the page uses it. Never copy a component between apps to change one detail; add a prop.
 
+## Navigation
+
+The main navigation (the sidebar, or the top bar in a small app) lists the places where people do their work. It is the map of the app, so it follows the same rules in every app:
+
+- **Group a long menu.** Past about eight items, put them under short section labels (one or two plain words: Bookkeeping, Reports). A flat list of twenty links makes people read every one to find the next.
+- **Order by how work happens.** Overview first (a dashboard, the current period), then the everyday work, then reports, then the tools people use less often.
+- **Groups of three to seven.** Never a group of one: fold it into a neighbour, or into the top group with no label.
+- **Setup is not navigation.** Pages people visit once or rarely (lists of codes or categories, numbering, rates, lock dates, one-off imports, integrations) are Settings sections, opened from the cog. See [Settings Pages](/standards/governance/settings-pages).
+- **Hidden items leave a tidy menu.** An item behind a feature flag or a permission declares it on the menu entry, and its group still reads well while it is hidden. A group left empty disappears with its label.
+- **One menu definition.** The menu is one configuration passed to the shared sidebar component, which also feeds the search palette's "Jump to" list. No page adds its own links to the menu.
+- **The current place is marked.** The active item carries `aria-current="page"`, including on child pages (an invoice highlights Sales).
+
 ## Page Anatomy
 
 Every detail page (one record: an article, an event, a course, a project) follows the same order, top to bottom:
@@ -90,6 +102,7 @@ On every UI change:
 - [ ] Does this pattern already exist in the app or a shared package? Use it.
 - [ ] If it appears on more than one page, is it one component?
 - [ ] Do detail pages follow the page anatomy, with actions in the action row only?
+- [ ] Is the main navigation grouped and ordered by work, with setup pages in Settings rather than the menu?
 - [ ] Does a shared-component change leave every other consumer working (type-check each app)?
 - [ ] Are toasts, confirms, empty states and loading states the shared ones?
 - [ ] UK English in copy; no em dashes.
